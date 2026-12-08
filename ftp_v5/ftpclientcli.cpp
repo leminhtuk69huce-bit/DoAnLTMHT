@@ -33,11 +33,10 @@ static vector<string> getClientIPList()
 FTPClientCLI::FTPClientCLI() : CmdLineInterface("ftp_client> ")
 {
     cout << "==========================================================" << endl;
-    cout << "  CHUONG TRINH FTP CLIENT v5 - BULK DOWNLOAD (DE TAI 13)" << endl;
-    cout << "  Xay dung theo Framework huong doi tuong cua Thay Bui Phong" << endl;
+    cout << "  CHUONG TRINH FTP CLIENT " << endl;
     cout << "==========================================================" << endl;
     cout << "[*] Go 'help' de xem danh sach cac lenh ho tro." << endl;
-    cout << "[*] Mau dang nhap: login 127.0.0.1 admin admin123" << endl;
+    cout << "[*] Mau dang nhap: login <IP> <TaiKhoan> <MatKhau>" << endl;
     cout << "==========================================================\n" << endl;
 
     initCmd();

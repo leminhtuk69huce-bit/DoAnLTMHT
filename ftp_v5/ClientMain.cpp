@@ -1,7 +1,7 @@
 #include "socket.h"
 #include "ftpclientcli.h"
 #include <iostream>
-
+using namespace std;
 // ============================================================================
 // CHUONG TRINH CHINH FTP CLIENT (ClientMain.cpp)
 // ============================================================================
@@ -23,13 +23,13 @@ int main()
     }
     catch (SocketException& e)
     {
-        std::cerr << "[ClientMain] Ngoai le Socket: " << e.what() << std::endl;
+        cerr << "[ClientMain] Ngoai le Socket: " << e.what() << endl;
         Socket::cleanUp();
         return 1;
     }
-    catch (std::exception& e)
+    catch (exception& e)
     {
-        std::cerr << "[ClientMain] Ngoai le he thong: " << e.what() << std::endl;
+        cerr << "[ClientMain] Ngoai le he thong: " << e.what() << endl;
         Socket::cleanUp();
         return 1;
     }

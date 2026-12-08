@@ -11,7 +11,7 @@
 class FTPServerCLI : public CmdLineInterface
 {
 private:
-    FTPServer* server; // Con tro quan ly Server FTP
+    FTPServer* server; 
 
 public:
     FTPServerCLI();
