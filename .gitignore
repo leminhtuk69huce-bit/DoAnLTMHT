@@ -41,5 +41,5 @@ Thumbs.db
 *.bak
 
 # 5. Dữ liệu tải về của Client (chỉ giữ thư mục, không đẩy file tải về lên Git)
-ftp_v5/client_downloads/*
-!ftp_v5/client_downloads/.gitkeep
+ftp_v5/FTPClient/client_downloads/*
+!ftp_v5/FTPClient/client_downloads/.gitkeep

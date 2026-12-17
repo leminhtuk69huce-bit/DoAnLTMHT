@@ -38,6 +38,7 @@ void FTPSession::sendResp(const string& msg)
 
 void FTPSession::closeDataServer()
 {
+    std::lock_guard<std::mutex> lock(dataMutex);
     if (dataServer != NULL)
     {
         try
@@ -48,6 +49,26 @@ void FTPSession::closeDataServer()
         delete dataServer;
         dataServer = NULL;
         dataPort = 0;
+    }
+}
+
+void FTPSession::forceClose()
+{
+    this->quitSession = true;
+    try
+    {
+        this->slave.close();
+    }
+    catch (...) {}
+
+    std::lock_guard<std::mutex> lock(dataMutex);
+    if (dataServer != NULL)
+    {
+        try
+        {
+            dataServer->close();
+        }
+        catch (...) {}
     }
 }
 

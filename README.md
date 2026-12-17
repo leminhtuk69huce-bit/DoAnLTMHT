@@ -7,11 +7,10 @@ Chương trình Client - Server viết bằng **C++ Winsock** mô phỏng giao t
 ## 1. Yêu Cầu Đề Tài & Các Lệnh Hoạt Động
 
 ### Phía Server:
-- `start`: Khởi động máy chủ, tự động hiển thị IP và lắng nghe kết nối tại cổng điều khiển `21`.
+- `start`: Khởi động máy chủ và lắng nghe kết nối tại cổng điều khiển `21`.
 - `stop`: Tạm dừng máy chủ.
 - `adduser <username> <password>`: Tạo thêm tài khoản mới cho người dùng.
 - `users`: Xem danh sách tất cả tài khoản trong hệ thống.
-- `ip`: Hiển thị lại các địa chỉ IP của server (Localhost & LAN).
 - `help`: Hiển thị danh sách hướng dẫn lệnh.
 - `exit`: Tắt máy chủ và thoát chương trình.
 
@@ -36,35 +35,40 @@ Chương trình Client - Server viết bằng **C++ Winsock** mô phỏng giao t
 │   ├── de-tai-13-ftp-v5-dac-ta.md  # Đặc tả kỹ thuật chi tiết
 │   └── tong-hop-de-tai-13.md       # Hướng dẫn tổng hợp & prompts
 └── ftp_v5/
-    ├── FTPServer.h          # File Header khai báo hàm và cấu hình Server
-    ├── FTPServer.cpp        # File cài đặt chi tiết chức năng Server
-    ├── ServerMain.cpp       # File chứa hàm main() điều khiển Server
-    ├── FTPClient.h          # File Header khai báo hàm và cấu hình Client
-    ├── FTPClient.cpp        # File cài đặt chi tiết chức năng Client
-    ├── ClientMain.cpp       # File chứa hàm main() điều khiển Client
-    ├── HUONG_DAN_CHAY.md    # Hướng dẫn chi tiết biên dịch trên Code::Blocks
-    ├── server_files/        # Thư mục chứa dữ liệu trên Server
-    │   └── docs/            # Thư mục mẫu chứa các file thử nghiệm (file1.txt, file2.txt,...)
-    └── client_downloads/    # Thư mục lưu trữ các file sau khi Client tải về thành công
+    ├── FTPServer/           # Project độc lập phía Server (gồm Framework + Server)
+    │   ├── ServerMain.cpp   # Hàm main() khởi chạy Server
+    │   ├── FTPServer.h/.cpp
+    │   ├── ftpservercli.h/.cpp
+    │   ├── ftpserverconfig.h/.cpp
+    │   ├── ftpsession.h/.cpp
+    │   ├── socket.h/.cpp, tcpsocket.h/.cpp, tcpserversocket.h/.cpp
+    │   ├── tcpserver.h/.cpp, session.h/.cpp, serverconfig.h/.cpp, cli.h/.cpp
+    │   └── server_files/    # Thư mục gốc chứa dữ liệu trên Server (có docs/)
+    ├── FTPClient/           # Project độc lập phía Client (gồm Framework + Client)
+    │   ├── ClientMain.cpp   # Hàm main() khởi chạy Client
+    │   ├── FTPClient.h/.cpp
+    │   ├── ftpclientcli.h/.cpp
+    │   ├── socket.h/.cpp, tcpsocket.h/.cpp, tcpclient.h/.cpp, cli.h/.cpp
+    │   └── client_downloads/ # Thư mục lưu các file tải về từ Server
+    └── HUONG_DAN_CHAY.md    # Hướng dẫn chi tiết biên dịch và chạy
 ```
 
 ---
 
-## 3. Hướng Dẫn Biên Dịch & Chạy Trên Code::Blocks
+## 3. Hướng Dẫn Biên Dịch & Chạy (G++ / Code::Blocks)
 
-### A. Tạo Project Server:
-1. Tạo project C++ Console trong Code::Blocks tên `FTPServer`.
-2. Thêm 3 file: `FTPServer.h`, `FTPServer.cpp`, `ServerMain.cpp`.
-3. Vào **Project -> Build Options -> Linker settings -> Other linker options**, thêm:
-   ```text
-   -lws2_32 -static
-   ```
-4. Build và chạy bằng quyền **Administrator** (để mở cổng 21).
+### A. Project Server (`ftp_v5/FTPServer/`):
+```powershell
+cd E:\LTHTM\ftp_v5\FTPServer
+g++ -std=c++14 -static -static-libgcc -static-libstdc++ ServerMain.cpp FTPServer.cpp ftpservercli.cpp ftpserverconfig.cpp ftpsession.cpp cli.cpp socket.cpp tcpsocket.cpp tcpserversocket.cpp tcpserver.cpp session.cpp serverconfig.cpp -lws2_32 -o FTPServer.exe
+```
 
-### B. Tạo Project Client:
-1. Tạo project C++ Console tên `FTPClient`.
-2. Thêm 3 file: `FTPClient.h`, `FTPClient.cpp`, `ClientMain.cpp`.
-3. Thêm linker options tương tự: `-lws2_32 -static`.
-4. Build và chạy.
+### B. Project Client (`ftp_v5/FTPClient/`):
+```powershell
+cd E:\LTHTM\ftp_v5\FTPClient
+g++ -std=c++14 -static -static-libgcc -static-libstdc++ ClientMain.cpp FTPClient.cpp ftpclientcli.cpp cli.cpp socket.cpp tcpsocket.cpp tcpclient.cpp -lws2_32 -o FTPClient.exe
+```
+
+Nếu dùng Code::Blocks, tạo 2 project riêng (`FTPServer` và `FTPClient`), thêm toàn bộ các file `.h` và `.cpp` trong từng thư mục tương ứng, và thêm linker options `-lws2_32 -static`.
 
 Xem hướng dẫn chi tiết từng bước tại [`ftp_v5/HUONG_DAN_CHAY.md`](ftp_v5/HUONG_DAN_CHAY.md).

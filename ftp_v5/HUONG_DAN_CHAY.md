@@ -9,9 +9,9 @@
 Để chạy thử nghiệm, bạn mở **2 cửa sổ Terminal** (Command Prompt hoặc PowerShell):
 
 ### BƯỚC 1: KHỞI ĐỘNG SERVER (Cửa sổ 1)
-1. Mở Terminal và di chuyển vào thư mục dự án:
+1. Mở Terminal và di chuyển vào thư mục Server:
    ```powershell
-   cd E:\LTHTM\ftp_v5
+   cd E:\LTHTM\ftp_v5\FTPServer
    ```
 2. Chạy Server:
    ```powershell
@@ -33,9 +33,9 @@
 ---
 
 ### BƯỚC 2: KHỞI ĐỘNG VÀ ĐIỀU KHIỂN CLIENT (Cửa sổ 2)
-1. Mở cửa sổ Terminal thứ hai và chuyển vào thư mục:
+1. Mở cửa sổ Terminal thứ hai và chuyển vào thư mục Client:
    ```powershell
-   cd E:\LTHTM\ftp_v5
+   cd E:\LTHTM\ftp_v5\FTPClient
    ```
 2. Chạy Client:
    ```powershell
@@ -76,21 +76,21 @@
 ---
 
 ## 2. NƠI LƯU TRỮ DỮ LIỆU
-* **Dữ liệu trên Server:** nằm trong thư mục `./server_files/` (chứa các file mẫu và thư mục con `docs/`).
-* **Dữ liệu tải về của Client:** được lưu tự động trong thư mục `./client_downloads/`.
+* **Dữ liệu trên Server:** nằm trong thư mục `FTPServer/server_files/` (chứa các file mẫu và thư mục con `docs/`).
+* **Dữ liệu tải về của Client:** được lưu tự động trong thư mục `FTPClient/client_downloads/`.
 
 ---
 
 ## 3. LỆNH BIÊN DỊCH LẠI TỪ MÃ NGUỒN (NẾU SỬA CODE)
 
-Nếu bạn có chỉnh sửa mã nguồn C++, mở Terminal tại thư mục `ftp_v5` và chạy 2 lệnh sau:
+Nếu bạn có chỉnh sửa mã nguồn C++, mở Terminal tại từng thư mục tương ứng và chạy:
 
-* **Biên dịch Server:**
+* **Biên dịch Server (trong `E:\LTHTM\ftp_v5\FTPServer`):**
   ```powershell
-  g++ -std=c++14 ServerMain.cpp FTPServer.cpp ftpservercli.cpp ftpserverconfig.cpp ftpsession.cpp cli.cpp socket.cpp tcpsocket.cpp tcpserversocket.cpp tcpserver.cpp session.cpp serverconfig.cpp -lws2_32 -o FTPServer.exe
+  g++ -std=c++14 -static -static-libgcc -static-libstdc++ ServerMain.cpp FTPServer.cpp ftpservercli.cpp ftpserverconfig.cpp ftpsession.cpp cli.cpp socket.cpp tcpsocket.cpp tcpserversocket.cpp tcpserver.cpp session.cpp serverconfig.cpp -lws2_32 -o FTPServer.exe
   ```
 
-* **Biên dịch Client:**
+* **Biên dịch Client (trong `E:\LTHTM\ftp_v5\FTPClient`):**
   ```powershell
-  g++ -std=c++14 ClientMain.cpp FTPClient.cpp ftpclientcli.cpp cli.cpp socket.cpp tcpsocket.cpp tcpclient.cpp -lws2_32 -o FTPClient.exe
+  g++ -std=c++14 -static -static-libgcc -static-libstdc++ ClientMain.cpp FTPClient.cpp ftpclientcli.cpp cli.cpp socket.cpp tcpsocket.cpp tcpclient.cpp -lws2_32 -o FTPClient.exe
   ```

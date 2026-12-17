@@ -4,6 +4,8 @@
 #include "tcpserver.h"
 #include "ftpsession.h"
 #include "ftpserverconfig.h"
+#include <vector>
+#include <mutex>
 
 // ============================================================================
 // LOP FTPServer: Ke thua tu TCPServer (Framework cua Thay Bui Phong)
@@ -15,6 +17,9 @@ public:
     // Khoi tao Server voi cong mac dinh la 21 (Cong FTP tieu chuan)
     FTPServer(unsigned short port = 21);
     virtual ~FTPServer();
+
+    // Dung Server va ngat toan bo cac phien Client dang ket noi
+    void stop() override;
 
     // Nap cau hinh Server va danh sach tai khoan
     bool configServer() override;
@@ -35,6 +40,10 @@ private:
 
     // Phan tich dong lenh thanh ten lenh va cac tham so (cmd_argv, cmd_argc)
     unsigned short parseCmd(const string& cmdLine, string cmd_argv[], int& cmd_argc);
+
+    // Danh sach cac phien lam viec dang hoat dong de ngat khi stop()
+    std::vector<FTPSession*> activeSessions;
+    std::mutex sessionsMutex;
 };
 
 #endif // FTPSERVER_H

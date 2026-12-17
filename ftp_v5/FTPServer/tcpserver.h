@@ -24,7 +24,7 @@ public:
     TCPServer(unsigned short localPort);
     virtual ~TCPServer();
     bool start();
-    void stop();
+    virtual void stop();
     bool restart();
     bool isRunning();
     bool isAutoStart() {return autoStart;}

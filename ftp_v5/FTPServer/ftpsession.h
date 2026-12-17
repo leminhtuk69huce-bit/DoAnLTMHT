@@ -6,6 +6,7 @@
 #include "ftpserverconfig.h"
 #include <string>
 #include <vector>
+#include <mutex>
 
 using namespace std;
 
@@ -17,6 +18,7 @@ private:
     string pendingUser;
     TcpServerSocket* dataServer;
     unsigned short dataPort;
+    std::mutex dataMutex;
 
 public:
     FTPSession(const TcpSocket& slave, ServerConfig* conf);
@@ -30,6 +32,7 @@ public:
     void doQuit(string cmd_argv[], int cmd_argc);
     void doNoop(string cmd_argv[], int cmd_argc);
     void doUnknown(string cmd_argv[], int cmd_argc) override;
+    void forceClose();
 
 private:
     FTPServerConfig* getFTPConfig();

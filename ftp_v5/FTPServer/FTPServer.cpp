@@ -1,6 +1,7 @@
 #include "ftpserver.h"
 #include <iostream>
 #include <sstream>
+#include <algorithm>
 
 // ============================================================================
 // Trien khai lop FTPServer ke thua tu TCPServer
@@ -20,6 +21,22 @@ FTPServer::~FTPServer()
     if (isRunning())
     {
         stop();
+    }
+}
+
+void FTPServer::stop()
+{
+    // 1. Dung lang nghe ket noi moi tren cong 21
+    TCPServer::stop();
+
+    // 2. Dong tat ca cac phien Client dang ket noi
+    std::lock_guard<std::mutex> lock(sessionsMutex);
+    for (size_t i = 0; i < activeSessions.size(); ++i)
+    {
+        if (activeSessions[i] != NULL)
+        {
+            activeSessions[i]->forceClose();
+        }
     }
 }
 
@@ -107,8 +124,19 @@ unsigned short FTPServer::parseCmd(const string& cmdLine, string cmd_argv[], int
 
 void FTPServer::startNewSession(TcpSocket slave)
 {
+    if (!isRunning())
+    {
+        try { slave.close(); } catch (...) {}
+        return;
+    }
+
     // Tao mot phien lam viec moi (FTPSession) cho ket noi tu Client
     FTPSession* session = new FTPSession(slave, conf);
+    {
+        std::lock_guard<std::mutex> lock(sessionsMutex);
+        activeSessions.push_back(session);
+    }
+
     string cmdLine;
     string cmdArgv[SERVER_CMD_ARG_NUM];
     int cmdArgc = 0;
@@ -119,13 +147,13 @@ void FTPServer::startNewSession(TcpSocket slave)
         // 1. Gui thong bao chao mung khi Client vua ket noi thanh cong
         slave.send("220 Welcome to Simple FTP Server v5 (Bulk Download Ready)\r\n");
 
-        // 2. Vong lap nhan va thuc thi lenh cho den khi phien ket thuc (QUIT)
-        while (!session->isQuit())
+        // 2. Vong lap nhan va thuc thi lenh cho den khi phien ket thuc (QUIT) hoac Server dung
+        while (isRunning() && !session->isQuit())
         {
             int cmdLen = readCmd(slave, cmdLine);
-            if (cmdLen <= 0)
+            if (cmdLen <= 0 || !isRunning())
             {
-                // Client da dong ket noi dot ngot
+                // Client da dong ket noi hoac Server da dung
                 break;
             }
 
@@ -137,13 +165,23 @@ void FTPServer::startNewSession(TcpSocket slave)
             // 4. Goi ham xu ly tuong ung trong FTPSession
             doCmd(session, cmdId, cmdArgv, cmdArgc);
         }
-
-        // 5. Giai phong phien lam viec khi hoan tat
-        delete session;
     }
     catch (SocketException& e)
     {
-        cerr << "[FTP Server] Ngoai le phien lam viec: " << e.what() << endl;
-        delete session;
+        if (isRunning())
+        {
+            cerr << "[FTP Server] Ngoai le phien lam viec: " << e.what() << endl;
+        }
     }
+
+    // 5. Go phien khoi danh sach dang hoat dong va giai phong bo nho
+    {
+        std::lock_guard<std::mutex> lock(sessionsMutex);
+        activeSessions.erase(
+            std::remove(activeSessions.begin(), activeSessions.end(), session),
+            activeSessions.end()
+        );
+    }
+    try { slave.close(); } catch (...) {}
+    delete session;
 }
