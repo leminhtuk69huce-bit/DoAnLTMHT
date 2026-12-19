@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ôn tập Đồ án (Client) — FTP v5</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<style>
+  :root {
+    --bg: #f8fafc;
+    --card: #ffffff;
+    --text: #1e293b;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --accent: #0284c7;
+    --accent-soft: #e0f2fe;
+    --code-bg: #0f172a;
+    --code-text: #e2e8f0;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.68;
+  }
+  .topbar {
+    position: sticky; top: 0; z-index: 20;
+    background: #0f172a; color: #fff;
+    padding: 10px 24px;
+    display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
+    box-shadow: 0 2px 8px rgba(0,0,0,.15);
+  }
+  .topbar .brand { font-weight: 700; font-size: 15px; color: #38bdf8; }
+  .nav-links { display: flex; flex-wrap: wrap; gap: 8px; }
+  .nav-links a {
+    color: #cbd5e1; text-decoration: none; font-size: 13.5px;
+    padding: 6px 12px; border-radius: 6px; transition: .15s;
+  }
+  .nav-links a:hover { background: #1e293b; color: #fff; }
+  .nav-links a.active { background: var(--accent); color: #fff; font-weight: 600; }
+  .layout {
+    max-width: 1220px; margin: 24px auto; padding: 0 20px;
+    display: grid; grid-template-columns: 270px 1fr; gap: 24px; align-items: start;
+  }
+  .sidebar {
+    position: sticky; top: 68px; max-height: calc(100vh - 90px); overflow-y: auto;
+    background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+    padding: 16px;
+  }
+  .sidebar h4 { margin: 0 0 10px; font-size: 13px; text-transform: uppercase; color: var(--muted); letter-spacing: .04em; }
+  .sidebar a {
+    display: block; text-decoration: none; color: var(--text);
+    font-size: 13.5px; padding: 5px 8px; border-radius: 6px; margin-bottom: 2px;
+  }
+  .sidebar a.sub { padding-left: 18px; color: var(--muted); font-size: 12.8px; }
+  .sidebar a:hover { background: var(--accent-soft); color: #0369a1; }
+  .content {
+    background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+    padding: 36px 44px; box-shadow: 0 1px 4px rgba(15,23,42,.04);
+    min-width: 0;
+  }
+  h1 { font-size: 26px; color: #0f172a; border-bottom: 3px solid var(--accent); padding-bottom: 10px; margin-top: 0; }
+  h2 { font-size: 20px; color: #0369a1; margin-top: 32px; border-left: 4px solid var(--accent); padding-left: 12px; }
+  h3 { font-size: 17px; color: #0f172a; margin-top: 22px; }
+  h4 { font-size: 15px; color: #334155; margin-top: 16px; }
+  p { margin: 10px 0; }
+  ul, ol { padding-left: 24px; margin: 8px 0; }
+  li { margin: 5px 0; }
+  hr { border: 0; border-top: 1px solid var(--border); margin: 26px 0; }
+  code {
+    background: #f1f5f9; color: #be123c; padding: 2px 6px; border-radius: 4px;
+    font-family: Consolas, "Cascadia Code", monospace; font-size: 0.9em;
+  }
+  pre {
+    background: var(--code-bg); color: var(--code-text);
+    padding: 14px 16px; border-radius: 8px; overflow-x: auto;
+    font-family: Consolas, "Cascadia Code", monospace; font-size: 13.5px; line-height: 1.5;
+  }
+  pre code { background: none; color: inherit; padding: 0; }
+  .table-wrap { overflow-x: auto; margin: 14px 0; }
+  table { width: 100%; border-collapse: collapse; font-size: 14.5px; }
+  th, td { border: 1px solid var(--border); padding: 9px 12px; text-align: left; vertical-align: top; }
+  th { background: var(--accent-soft); color: #0c4a6e; font-weight: 600; }
+  tr:nth-child(even) td { background: #f8fafc; }
+  blockquote {
+    margin: 14px 0; padding: 12px 16px; border-left: 4px solid #94a3b8;
+    background: #f8fafc; color: #334155; border-radius: 0 8px 8px 0;
+  }
+  .alert {
+    margin: 14px 0; padding: 12px 16px; border-radius: 8px; border-left: 4px solid;
+  }
+  .alert-note { background: #eff6ff; border-color: #3b82f6; color: #1e3a8a; }
+  .alert-warning { background: #fffbeb; border-color: #f59e0b; color: #78350f; }
+  .mermaid-wrap {
+    margin: 18px 0; padding: 16px; background: #ffffff; border: 1px solid var(--border);
+    border-radius: 10px; overflow-x: auto; text-align: center;
+  }
+  .math-block { margin: 12px 0; text-align: center; overflow-x: auto; }
+  @media (max-width: 920px) {
+    .layout { grid-template-columns: 1fr; }
+    .sidebar { position: static; max-height: none; }
+    .content { padding: 22px 18px; }
+  }
+  @media print {
+    .topbar, .sidebar { display: none; }
+    .layout { display: block; margin: 0; padding: 0; }
+    .content { border: none; box-shadow: none; padding: 0; }
+  }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">LTHTM — Tài liệu Ôn tập</div>
+  <nav class="nav-links"><a href="1_On_Tap_Giua_Ky.html" class="">1. Ôn tập Giữa kỳ</a><a href="2_On_Tap_Cuoi_Ky.html" class="">2. Ôn tập Cuối kỳ</a><a href="3_On_Tap_Do_An_Client.html" class="active">3. Đồ án Client</a></nav>
+</header>
+<div class="layout">
+  <aside class="sidebar">
+    <h4>Mục lục nhanh</h4>
+    <a href="#sec-9" class="">1. Ai gọi ai?</a>
+<a href="#sec-32" class="sub">Các file trong ftp_v5/FTPClient/</a>
+<a href="#sec-57" class="">2. Khởi động chương trình</a>
+<a href="#sec-78" class="">3. Hai kênh kết nối của FTP</a>
+<a href="#sec-99" class="">4. Lệnh login</a>
+<a href="#sec-141" class="">5. Hàm lõi openDataConnection (PASV)</a>
+<a href="#sec-160" class="">6. Lệnh mget (trọng tâm Đề tài 13)</a>
+<a href="#sec-164" class="sub">6.1 Tổng thể bulkDownload</a>
+<a href="#sec-184" class="sub">6.2 Bên trong bước 1 — listFiles() lấy danh sách</a>
+<a href="#sec-202" class="sub">6.3 Bên trong bước 3 — downloadFile() tải 1 file</a>
+<a href="#sec-218" class="sub">6.4 Cả mget docs nhìn theo thời gian</a>
+<a href="#sec-248" class="">7. Lệnh help</a>
+<a href="#sec-259" class="">8. Lệnh quit</a>
+<a href="#sec-280" class="">9. Khi Server bị stop giữa chừng</a>
+<a href="#sec-296" class="">Bảng mã phản hồi cần thuộc</a>
+<a href="#sec-312" class="">10. Dùng cái nào của Thư viện Thầy? (Không hỏi ruột thư viện)</a>
+<a href="#sec-323" class="">11. Chuẩn bị 3 Level Thầy chấm đồ án</a>
+<a href="#sec-325" class="sub">Level 1 — Biết chức năng nằm ở đâu (trả lời ngay file + hàm)</a>
+<a href="#sec-333" class="sub">Level 2 — Hiểu code: câu lệnh / tham số để làm gì (phản xạ &lt; 10 giây)</a>
+<a href="#sec-343" class="sub">Level 3 — Các hàm trọng tâm cần tự viết lại được</a>
+  </aside>
+  <main class="content">
+    <h1 id="sec-1">Cách hoạt động của FTP Client (bằng hình)</h1>
+<div class="alert alert-note"><strong>NOTE:</strong> <em> <strong>Phạm vi lệnh cần học:</strong> <strong><code>login</code>, <code>mget</code>, <code>help</code>, <code>quit</code></strong> </em>(đã xóa lệnh <code>ip</code> khỏi code; không học <code>list</code> và <code>get</code> làm lệnh riêng — chỉ học <code>listFiles()</code> và <code>downloadFile()</code> như các bước chạy bên trong <code>mget</code>)*.<br>* <strong>Quy tắc Thầy chấm:</strong> Không hỏi ruột thư viện của Thầy, <strong>chỉ hỏi dùng cái nào từ thư viện Thầy</strong>. Lưu ý khi bảo vệ chính thức Thầy <strong>cấm comment (<code>//</code>)</strong> trong code (hiện tại tạm giữ lại để bạn đọc học).</div>
+<hr>
+<h2 id="sec-9">1. Ai gọi ai?</h2>
+<div class="mermaid-wrap"><div class="mermaid">flowchart TD
+    U[&quot;Người dùng gõ lệnh&lt;br/&gt;ftp_client&amp;gt; mget docs&quot;] --&gt; CLI
+    subgraph APP[&quot;Code của bạn&quot;]
+        CLI[&quot;FTPClientCLI&lt;br/&gt;(kế thừa CmdLineInterface của Thầy)&lt;br/&gt;Nhận lệnh, tách tham số&quot;]
+        FC[&quot;FTPClient&lt;br/&gt;(kế thừa TcpClient của Thầy)&lt;br/&gt;Nói chuyện giao thức FTP&quot;]
+    end
+    subgraph LIB[&quot;Thư viện của Thầy (chỉ nhớ dùng hàm nào)&quot;]
+        TC[&quot;TcpClient&lt;br/&gt;open / close / isConnected&lt;br/&gt;sendStringRequest / recvGetLine&quot;]
+        TS[&quot;TcpSocket&lt;br/&gt;connect / recv / close&quot;]
+        SK[&quot;Socket&lt;br/&gt;startUp / cleanUp&quot;]
+    end
+    CLI --&gt;|&quot;có thành viên: FTPClient client&quot;| FC
+    FC --&gt;|&quot;kế thừa&quot;| TC
+    TC --&gt;|&quot;chứa socket&quot;| TS
+    TS --&gt;|&quot;kế thừa&quot;| SK
+    FC --&gt;|&quot;Mạng TCP&quot;| SV[(&quot;FTP Server&lt;br/&gt;cổng 21&quot;)]</div></div>
+<p><strong>Nhớ nhanh:</strong> <code>FTPClientCLI</code> = &quot;lễ tân&quot; nghe khách gõ lệnh. <code>FTPClient</code> = &quot;nhân viên&quot; làm việc thật với Server.</p>
+<h3 id="sec-32">Các file trong <code>ftp_v5/FTPClient/</code></h3>
+<div class="mermaid-wrap"><div class="mermaid">flowchart LR
+    subgraph MINE[&quot;Code bạn viết&quot;]
+        M[&quot;ClientMain.cpp&lt;br/&gt;hàm main()&quot;]
+        H1[&quot;ftpclientcli.h / .cpp&lt;br/&gt;lớp FTPClientCLI&quot;]
+        H2[&quot;FTPClient.h / .cpp&lt;br/&gt;lớp FTPClient&quot;]
+    end
+    subgraph THAY[&quot;Code của Thầy&quot;]
+        F1[&quot;cli.h / .cpp&quot;]
+        F2[&quot;tcpclient.h / .cpp&quot;]
+        F3[&quot;tcpsocket.h / .cpp&quot;]
+        F4[&quot;socket.h / .cpp&quot;]
+    end
+    M --&gt; H1
+    H1 --&gt; F1
+    H1 --&gt; H2
+    H2 --&gt; F2 --&gt; F3 --&gt; F4
+    DL[(&quot;client_downloads/&quot;)]
+    H2 -.ghi file.-&gt; DL</div></div>
+<hr>
+<h2 id="sec-57">2. Khởi động chương trình</h2>
+<div class="mermaid-wrap"><div class="mermaid">flowchart LR
+    A[&quot;main()&quot;] --&gt; B[&quot;Socket::startUp()&lt;br/&gt;nạp Winsock&quot;]
+    B --&gt; C[&quot;FTPClientCLI cli;&lt;br/&gt;in banner + initCmd()&quot;]
+    C --&gt; D[&quot;cli.run()&lt;br/&gt;vòng lặp: in prompt,&lt;br/&gt;đọc lệnh, gọi hàm&quot;]
+    D --&gt;|&quot;gõ quit&quot;| E[&quot;hủy cli&lt;br/&gt;→ Socket::cleanUp()&quot;]</div></div>
+<div class="table-wrap"><table><thead><tr><th>Lệnh gõ</th><th>Ai xử lý</th><th>Gọi tiếp</th></tr></thead><tbody><tr><td><code>login</code></td><td><code>FTPClientCLI::doLogin</code></td><td><code>FTPClient::login</code></td></tr><tr><td><code>mget</code></td><td><code>FTPClientCLI::doMGet</code></td><td><code>FTPClient::bulkDownload</code></td></tr><tr><td><code>help</code></td><td><code>FTPClientCLI::doHelp</code></td><td>chỉ in chữ</td></tr><tr><td><code>quit</code></td><td>lớp cha <code>CmdLineInterface::doQuit</code></td><td>hàm hủy <code>~FTPClient</code> → <code>quitSession</code></td></tr></tbody></table></div>
+<p><code>initCmd()</code> đăng ký bằng <code>addCmd(&quot;tên&quot;, CLI_CAST(&amp;FTPClientCLI::doXxx))</code>. <code>quit</code> <strong>không</strong> cần đăng ký vì lớp cha có sẵn.</p>
+<hr>
+<h2 id="sec-78">3. Hai kênh kết nối của FTP</h2>
+<div class="mermaid-wrap"><div class="mermaid">flowchart LR
+    subgraph CL[&quot;CLIENT&quot;]
+        LS[&quot;socket chính&lt;br/&gt;(kênh điều khiển)&quot;]
+        DS[&quot;dataSocket&lt;br/&gt;(kênh dữ liệu)&quot;]
+    end
+    subgraph SV[&quot;SERVER&quot;]
+        P21[&quot;Cổng 21&lt;br/&gt;nhận lệnh&quot;]
+        PD[&quot;Cổng động 20000-25000&lt;br/&gt;truyền dữ liệu&quot;]
+    end
+    LS &lt;--&gt;|&quot;USER, PASS, PASV, LIST, RETR, QUIT&lt;br/&gt;+ mã 220, 230, 227, 150, 226&quot;| P21
+    DS &lt;--&gt;|&quot;danh sách file / byte của file&quot;| PD</div></div>
+<ul><li><strong>Kênh điều khiển:</strong> mở 1 lần lúc <code>login</code>, giữ suốt phiên.</li><li><strong>Kênh dữ liệu:</strong> mở mới mỗi lần cần lấy danh sách hoặc tải 1 file, xong thì đóng.</li></ul>
+<hr>
+<h2 id="sec-99">4. Lệnh <code>login</code></h2>
+<p><strong>Cú pháp:</strong> <code>login &lt;ip&gt; &lt;user&gt; &lt;pass&gt; [port]</code>, ví dụ <code>login 127.0.0.1 admin admin123</code>.</p>
+<p><strong>Bước 1 — <code>doLogin</code> kiểm tra tham số:</strong></p>
+<div class="mermaid-wrap"><div class="mermaid">flowchart TD
+    A[&quot;doLogin(cmd_argv, cmd_argc)&quot;] --&gt; B{&quot;cmd_argc &lt; 4?&quot;}
+    B --&gt;|&quot;Có&quot;| X[&quot;In hướng dẫn cú pháp, return&quot;]
+    B --&gt;|&quot;Không&quot;| C[&quot;host = argv[1], user = argv[2], pass = argv[3]&lt;br/&gt;port = 21&quot;]
+    C --&gt; D{&quot;cmd_argc &gt;= 5?&quot;}
+    D --&gt;|&quot;Có&quot;| E[&quot;port = atoi(argv[4])&quot;]
+    D --&gt;|&quot;Không&quot;| F
+    E --&gt; F[&quot;client.login(host, port, user, pass)&quot;]</div></div>
+<p><strong>Bước 2 — <code>FTPClient::login</code> nói chuyện với Server:</strong></p>
+<div class="mermaid-wrap"><div class="mermaid">sequenceDiagram
+    participant FC as FTPClient
+    participant SV as Server (cổng 21)
+    FC-&gt;&gt;FC: quitSession() (đóng phiên cũ nếu có)
+    FC-&gt;&gt;SV: open(host, port) - kết nối TCP
+    SV--&gt;&gt;FC: 220 Welcome
+    FC-&gt;&gt;SV: USER admin
+    SV--&gt;&gt;FC: 331 Need password
+    FC-&gt;&gt;SV: PASS admin123
+    alt Đúng mật khẩu
+        SV--&gt;&gt;FC: 230 Logged in
+        FC-&gt;&gt;FC: isAuthed = true, currentUser = admin
+    else Sai mật khẩu
+        SV--&gt;&gt;FC: 530 Invalid credentials
+        FC-&gt;&gt;FC: isAuthed = false, close()
+    end</div></div>
+<p>Mọi lệnh gửi đi đều qua <code>sendCommand(cmd, resp)</code>: gửi <code>cmd + &quot;\r\n&quot;</code> rồi đọc 1 dòng phản hồi bằng <code>readResponse()</code>.</p>
+<hr>
+<h2 id="sec-141">5. Hàm lõi <code>openDataConnection</code> (PASV)</h2>
+<p><code>mget</code> cần hàm này để mở kênh dữ liệu.</p>
+<div class="mermaid-wrap"><div class="mermaid">sequenceDiagram
+    participant FC as FTPClient
+    participant SV as Server
+    FC-&gt;&gt;SV: PASV
+    Note over SV: Mở cổng động, ví dụ 20000
+    SV--&gt;&gt;FC: 227 Entering Passive Mode (127,0,0,1,78,32)
+    Note over FC: Lấy 6 số trong ngoặc&lt;br/&gt;IP = 127.0.0.1&lt;br/&gt;Port = 78 x 256 + 32 = 20000
+    FC-&gt;&gt;SV: dataSocket.connect(127.0.0.1, 20000)</div></div>
+<p>Công thức: <code>port = p1 × 256 + p2</code>.</p>
+<hr>
+<h2 id="sec-160">6. Lệnh <code>mget</code> (trọng tâm Đề tài 13)</h2>
+<p><strong>Cú pháp:</strong> <code>mget docs</code>. <code>doMGet</code> chỉ lấy tên thư mục rồi gọi <code>client.bulkDownload(folder)</code>.</p>
+<h3 id="sec-164">6.1 Tổng thể <code>bulkDownload</code></h3>
+<div class="mermaid-wrap"><div class="mermaid">flowchart TD
+    A[&quot;bulkDownload(docs)&quot;] --&gt; B[&quot;Bước 1: listFiles(docs)&lt;br/&gt;nhận: file1.txt, file2.txt, file3.txt, sub/&quot;]
+    B --&gt; B1{&quot;Danh sách rỗng?&quot;}
+    B1 --&gt;|&quot;Có&quot;| X1[&quot;Báo không có file, return&quot;]
+    B1 --&gt;|&quot;Không&quot;| C[&quot;Bước 2: Lọc bỏ mục kết thúc bằng /&lt;br/&gt;còn: file1, file2, file3&quot;]
+    C --&gt; D[&quot;Bước 3: lặp i = 0 .. tổng-1&quot;]
+    D --&gt; F[&quot;In: [i+1/tổng] Dang tai ...&quot;]
+    F --&gt; G[&quot;downloadFile(docs/file_i)&quot;]
+    G --&gt; H{&quot;Thành công?&quot;}
+    H --&gt;|&quot;Có&quot;| I[&quot;successCount++&quot;]
+    H --&gt;|&quot;Không&quot;| J[&quot;bỏ qua, tải file tiếp&quot;]
+    I --&gt; K{&quot;Còn file?&quot;}
+    J --&gt; K
+    K --&gt;|&quot;Còn&quot;| F
+    K --&gt;|&quot;Hết&quot;| L[&quot;Bước 4: In kết quả successCount / tổng&quot;]</div></div>
+<h3 id="sec-184">6.2 Bên trong bước 1 — <code>listFiles()</code> lấy danh sách</h3>
+<div class="mermaid-wrap"><div class="mermaid">sequenceDiagram
+    participant FC as FTPClient
+    participant C as Kênh điều khiển
+    participant D as Kênh dữ liệu
+    FC-&gt;&gt;FC: kiểm tra isAuthed
+    FC-&gt;&gt;C: PASV → mở dataSocket
+    FC-&gt;&gt;C: LIST docs
+    C--&gt;&gt;FC: 150 Here comes the listing
+    D--&gt;&gt;FC: file1.txt, file2.txt, file3.txt
+    Note over FC: recv() lặp đến khi trả về 0
+    FC-&gt;&gt;D: close()
+    C--&gt;&gt;FC: 226 Directory send OK
+    FC-&gt;&gt;FC: tách từng dòng → vector</div></div>
+<h3 id="sec-202">6.3 Bên trong bước 3 — <code>downloadFile()</code> tải 1 file</h3>
+<div class="mermaid-wrap"><div class="mermaid">flowchart TD
+    A[&quot;downloadFile(docs/file1.txt)&quot;] --&gt; C[&quot;openDataConnection (PASV)&quot;]
+    C --&gt; D[&quot;Gửi RETR docs/file1.txt&quot;]
+    D --&gt; E{&quot;Phản hồi bắt đầu bằng 150?&quot;}
+    E --&gt;|&quot;Không (550)&quot;| X[&quot;Đóng dataSocket, false&quot;]
+    E --&gt;|&quot;Có&quot;| F[&quot;Lấy tên sau dấu / cuối: file1.txt&lt;br/&gt;mở client_downloads/file1.txt (binary)&quot;]
+    F --&gt; G[&quot;Lặp: recv 4096 byte → ghi file&quot;]
+    G --&gt; H[&quot;Đóng file, đóng dataSocket&quot;]
+    H --&gt; I{&quot;Phản hồi 226?&quot;}
+    I --&gt;|&quot;Có&quot;| OK[&quot;In số byte, true&quot;]
+    I --&gt;|&quot;Không&quot;| X</div></div>
+<h3 id="sec-218">6.4 Cả <code>mget docs</code> nhìn theo thời gian</h3>
+<div class="mermaid-wrap"><div class="mermaid">sequenceDiagram
+    participant FC as FTPClient
+    participant SV as Server
+    FC-&gt;&gt;SV: PASV + LIST docs
+    SV--&gt;&gt;FC: file1.txt, file2.txt, file3.txt
+    loop Mỗi file
+        FC-&gt;&gt;SV: PASV
+        SV--&gt;&gt;FC: 227 (cổng mới)
+        FC-&gt;&gt;SV: RETR docs/file_i
+        SV--&gt;&gt;FC: 150 → dữ liệu file → 226
+    end</div></div>
+<p>Màn hình thực tế:</p>
+<pre><code>[*] Phat hien 3 tap tin can tai ve.
+[1/3] Dang tai: file1.txt...
+[2/3] Dang tai: file2.txt...
+[3/3] Dang tai: file3.txt...
+Ket qua: 3/3 file tai ve thanh cong.</code></pre>
+<p><strong>Câu trả lời Thầy:</strong> FTP không có lệnh tải cả thư mục. <code>mget</code> tự động hóa: <strong>1 lần <code>LIST</code></strong>, rồi <strong>lặp <code>RETR</code></strong> từng file, mỗi file một kênh dữ liệu PASV mới. File lỗi thì bỏ qua và đếm kết quả.</p>
+<hr>
+<h2 id="sec-248">7. Lệnh <code>help</code></h2>
+<div class="mermaid-wrap"><div class="mermaid">flowchart LR
+    A[&quot;gõ help&quot;] --&gt; B[&quot;doHelp()&quot;] --&gt; C[&quot;cout in bảng hướng dẫn các lệnh&quot;]</div></div>
+<p>Chỉ in chữ, không gửi gì lên mạng.</p>
+<hr>
+<h2 id="sec-259">8. Lệnh <code>quit</code></h2>
+<div class="mermaid-wrap"><div class="mermaid">sequenceDiagram
+    participant U as Người dùng
+    participant CLI as CmdLineInterface (lớp cha của Thầy)
+    participant M as main()
+    participant FC as FTPClient
+    participant SV as Server
+    U-&gt;&gt;CLI: quit
+    CLI-&gt;&gt;CLI: doQuit(): bRunning = false
+    CLI--&gt;&gt;M: run() kết thúc
+    M-&gt;&gt;M: đối tượng cli hết phạm vi, C++ tự hủy
+    Note over M,FC: ~FTPClientCLI() rồi tới ~FTPClient() của thành viên client
+    FC-&gt;&gt;SV: QUIT (trong quitSession)
+    SV--&gt;&gt;FC: 221 Goodbye
+    FC-&gt;&gt;FC: close(), isAuthed = false</div></div>
+<hr>
+<h2 id="sec-280">9. Khi Server bị <code>stop</code> giữa chừng</h2>
+<div class="mermaid-wrap"><div class="mermaid">flowchart TD
+    A[&quot;sendCommand(cmd)&quot;] --&gt; B[&quot;sendStringRequest(cmd + CRLF)&quot;]
+    B --&gt; C{&quot;Gửi được?&quot;}
+    C --&gt;|&quot;Không&quot;| X[&quot;isAuthed = false&lt;br/&gt;currentUser = rỗng&lt;br/&gt;close()&quot;]
+    C --&gt;|&quot;Có&quot;| D[&quot;readResponse()&quot;]
+    D --&gt; E{&quot;Có phản hồi?&quot;}
+    E --&gt;|&quot;Rỗng&quot;| X
+    E --&gt;|&quot;Có&quot;| OK[&quot;true&quot;]
+    X --&gt; R[&quot;false → mget báo lỗi / chưa đăng nhập&quot;]</div></div>
+<hr>
+<h2 id="sec-296">Bảng mã phản hồi cần thuộc</h2>
+<div class="table-wrap"><table><thead><tr><th>Mã</th><th>Ý nghĩa</th><th>Khi nào</th></tr></thead><tbody><tr><td>220</td><td>Server sẵn sàng</td><td>Vừa kết nối (<code>login</code>)</td></tr><tr><td>331</td><td>Cần mật khẩu</td><td>Sau USER</td></tr><tr><td>230</td><td>Đăng nhập OK</td><td>Sau PASS đúng</td></tr><tr><td>530</td><td>Đăng nhập lỗi</td><td>PASS sai</td></tr><tr><td>227</td><td>Vào chế độ PASV</td><td>Trong <code>mget</code></td></tr><tr><td>150</td><td>Bắt đầu truyền</td><td>Sau LIST / RETR</td></tr><tr><td>226</td><td>Truyền xong</td><td>Hết LIST / RETR</td></tr><tr><td>550</td><td>Không thấy file</td><td>RETR lỗi</td></tr><tr><td>221</td><td>Tạm biệt</td><td><code>quit</code></td></tr></tbody></table></div>
+<hr>
+<h2 id="sec-312">10. Dùng cái nào của Thư viện Thầy? <em>(Không hỏi ruột thư viện)</em></h2>
+<div class="table-wrap"><table><thead><tr><th>Lớp của Thầy</th><th>Bạn dùng để làm gì?</th><th>Các hàm gọi tới</th></tr></thead><tbody><tr><td><code>Socket</code></td><td>Bật / tắt Winsock trong <code>ClientMain.cpp</code></td><td><code>Socket::startUp()</code>, <code>Socket::cleanUp()</code></td></tr><tr><td><code>CmdLineInterface</code></td><td>Tạo giao diện dòng lệnh <code>FTPClientCLI</code></td><td><code>initCmd()</code>, <code>addCmd()</code>, <code>CLI_CAST</code>, <code>run()</code>, sẵn <code>doQuit()</code></td></tr><tr><td><code>TcpClient</code></td><td>Làm lớp cha cho <code>FTPClient</code> (kênh điều khiển cổng 21)</td><td><code>open()</code>, <code>close()</code>, <code>isConnected()</code>, <code>sendStringRequest()</code>, <code>recvGetLine()</code></td></tr><tr><td><code>TcpSocket</code></td><td>Tạo biến <code>dataSocket</code> cho kênh dữ liệu <code>PASV</code></td><td><code>connect()</code>, <code>recv()</code>, <code>close()</code></td></tr></tbody></table></div>
+<hr>
+<h2 id="sec-323">11. Chuẩn bị 3 Level Thầy chấm đồ án</h2>
+<h3 id="sec-325">Level 1 — Biết chức năng nằm ở đâu <em>(trả lời ngay file + hàm)</em></h3>
+<ul><li><strong>Khởi động &amp; thoát Winsock:</strong> <code>ClientMain.cpp</code> <span class="math-inline">$\to$</span> <code>main()</code>.</li><li><strong>Nhận lệnh <code>login</code>, <code>mget</code>, <code>help</code>:</strong> <code>ftpclientcli.cpp</code> <span class="math-inline">$\to$</span> <code>initCmd()</code>, <code>doLogin()</code>, <code>doMGet()</code>, <code>doHelp()</code>.</li><li><strong>Xử lý giao thức <code>login</code>:</strong> <code>FTPClient.cpp</code> <span class="math-inline">$\to$</span> <code>login()</code>.</li><li><strong>Mở kênh dữ liệu <code>PASV</code>:</strong> <code>FTPClient.cpp</code> <span class="math-inline">$\to$</span> <code>openDataConnection()</code>.</li><li><strong>Tải cả thư mục <code>mget</code>:</strong> <code>FTPClient.cpp</code> <span class="math-inline">$\to$</span> <code>bulkDownload()</code> (gọi <code>listFiles()</code> và <code>downloadFile()</code>).</li><li><strong>Thoát phiên <code>quit</code>:</strong> Lớp cha <code>CmdLineInterface</code> dừng <code>run()</code>, sau đó <code>~FTPClient()</code> <span class="math-inline">$\to$</span> <code>quitSession()</code> trong <code>FTPClient.cpp</code>.</li></ul>
+<h3 id="sec-333">Level 2 — Hiểu code: câu lệnh / tham số để làm gì <em>(phản xạ &lt; 10 giây)</em></h3>
+<ul><li><strong><code>CLI_CAST(&amp;FTPClientCLI::doMGet)</code> để làm gì?</strong> <span class="math-inline">$\to$</span> Ép kiểu con trỏ hàm lớp con về lớp cha <code>CmdLineInterface</code> để đăng ký vào bảng lệnh <code>addCmd</code>.</li><li><strong><code>cmd_argv[]</code> và <code>cmd_argc</code> là gì?</strong> <span class="math-inline">$\to$</span> <code>cmd_argc</code> là tổng số từ bạn gõ; <code>cmd_argv[0]</code> là tên lệnh (<code>&quot;login&quot;</code>, <code>&quot;mget&quot;</code>), từ <code>cmd_argv[1]</code> trở đi là tham số.</li><li><strong>Tại sao <code>doLogin</code> kiểm tra <code>cmd_argc &lt; 4</code>?</strong> <span class="math-inline">$\to$</span> Vì lệnh đủ cần 4 từ: <code>login &lt;ip&gt; &lt;user&gt; &lt;pass&gt;</code> (tham số thứ 5 <code>[port]</code> không bắt buộc, mặc định <code>21</code>).</li><li><strong>Tại sao <code>sendCommand</code> cộng thêm <code>&quot;\r\n&quot;</code>?</strong> <span class="math-inline">$\to$</span> Chuẩn giao thức FTP quy định mỗi dòng lệnh phải kết thúc bằng CRLF (<code>\r\n</code>).</li><li><strong>Trong <code>openDataConnection</code>, vì sao tính <code>nums[4] * 256 + nums[5]</code>?</strong> <span class="math-inline">$\to$</span> Chuẩn FTP mã <code>227 (h1,h2,h3,h4,p1,p2)</code> tách số cổng 16-bit thành 2 byte <code>p1</code> (byte cao <span class="math-inline">$\times 256$</span>) và <code>p2</code> (byte thấp).</li><li><strong>Trong <code>bulkDownload</code>, dòng <code>item[item.size() - 1] != &#x27;/&#x27;</code> để làm gì?</strong> <span class="math-inline">$\to$</span> Lọc bỏ thư mục con (tên có <code>/</code> ở cuối), chỉ lấy file để tải.</li><li><strong>Trong <code>downloadFile</code>, tham số <code>ios::binary</code> để làm gì?</strong> <span class="math-inline">$\to$</span> Mở file chế độ nhị phân để ghi đúng từng byte, không bị biến đổi ký tự xuống dòng với file ảnh/exe/docx.</li><li><strong>Tại sao <code>listFiles</code> gọi <code>recv(buffer, sizeof(buffer) - 1)</code> còn <code>downloadFile</code> gọi <code>recv(buffer, sizeof(buffer))</code>?</strong> <span class="math-inline">$\to$</span> <code>listFiles</code> đọc chữ nên chừa 1 byte cuối gắn <code>&#x27;\0&#x27;</code>; <code>downloadFile</code> đọc dữ liệu nhị phân nên dùng hết cả 4096 byte theo đúng <code>bytesRead</code>.</li></ul>
+<h3 id="sec-343">Level 3 — Các hàm trọng tâm cần tự viết lại được</h3>
+<ol><li><code>FTPClientCLI::initCmd()</code>, <code>doLogin()</code>, <code>doMGet()</code></li><li><code>FTPClient::login()</code></li><li><code>FTPClient::openDataConnection()</code> <em>(PASV)</em></li><li><code>FTPClient::bulkDownload()</code> + <code>downloadFile()</code> <em>(vòng lặp <code>mget</code>)</em></li></ol>
+  </main>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>
+  mermaid.initialize({ startOnLoad: true, theme: 'default', securityLevel: 'loose' });
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body, {
+    delimiters: [
+      {left: '$$', right: '$$', display: true},
+      {left: '$', right: '$', display: false}
+    ],
+    throwOnError: false
+  });"></script>
+</body>
+</html>

@@ -47,7 +47,7 @@ void FTPClientCLI::doLogin(string cmd_argv[], int cmd_argc) {
 }
 
 void FTPClientCLI::doList(string cmd_argv[], int cmd_argc) {
-  string folder = "";
+  string folder;
   if (cmd_argc >= 2) {
     folder = cmd_argv[1];
   }
@@ -75,7 +75,7 @@ void FTPClientCLI::doGet(string cmd_argv[], int cmd_argc) {
 }
 
 void FTPClientCLI::doMGet(string cmd_argv[], int cmd_argc) {
-  string folder = "";
+  string folder;
   if (cmd_argc >= 2) {
     folder = cmd_argv[1];
   }
